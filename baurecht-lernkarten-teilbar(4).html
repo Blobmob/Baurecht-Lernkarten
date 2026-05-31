@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baurecht — Lernkarten</title>
+<style>
+  :root{--paper:#f3efe6;--ink:#221f1a;--soft:#6a6457;--line:#d3cbb7;--card:#fffdf8;--accent:#b5491f;--accent2:#1f5d57}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;padding:26px 16px 70px;-webkit-text-size-adjust:100%}
+  .wrap{max-width:720px;margin:0 auto}
+  .kicker{font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2rem;letter-spacing:-.01em;margin:.15em 0 .25em}
+  #app{display:none}
+  .modes{display:flex;gap:7px;margin:14px 0 6px;flex-wrap:wrap}
+  .modebtn{flex:1;min-width:90px;border:1px solid var(--line);background:var(--card);border-radius:11px;padding:11px 8px;cursor:pointer;font:inherit;font-weight:700;font-size:.92rem;color:var(--ink)}
+  .modebtn:hover{border-color:var(--accent)}
+  .modebtn.active{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+  .intro{color:var(--soft);font-size:.9rem;margin:8px 0 12px;min-height:2.6em}
+  .cats{display:grid;gap:9px}
+  .catbtn{display:flex;justify-content:space-between;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:13px;padding:14px 16px;cursor:pointer;font:inherit;color:var(--ink);font-size:1rem}
+  .catbtn:hover{border-color:var(--accent)}
+  .catbtn .cn{font-weight:700}
+  .catbtn .cc{color:var(--soft);font-size:.85rem}
+  .all{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .all .cc{color:rgba(243,239,230,.7)}
+  .study,.listScreen{display:none;flex-direction:column;gap:13px;margin-top:6px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .lbl{font-weight:700}
+  .mini{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:8px 12px;cursor:pointer;font:inherit;font-size:.82rem;font-weight:600;color:var(--ink)}
+  .mini:hover{border-color:var(--accent);color:var(--accent)}
+  .prog{display:flex;align-items:center;gap:12px;font-size:.82rem;color:var(--soft)}
+  .bar{flex:1;height:7px;background:var(--paper);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .35s}
+  .scene{perspective:1500px}
+  .card{position:relative;width:100%;min-height:300px;cursor:pointer;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;background:var(--card);border:1px solid var(--line);padding:26px 24px;display:flex;flex-direction:column}
+  .tag{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--accent);margin-bottom:14px}
+  .back .tag{color:var(--accent2)}
+  .qt{font-size:1.4rem;line-height:1.3;font-weight:600}
+  .at{font-size:1.05rem;line-height:1.6;overflow:auto}
+  .ft{margin-top:auto;padding-top:16px;font-size:.78rem;color:var(--soft)}
+  .back{transform:rotateY(180deg)}
+  .ctrl{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+  .nav{border:1px solid var(--line);background:var(--card);border-radius:11px;width:50px;height:50px;font-size:1.2rem;cursor:pointer;color:var(--ink)}
+  .nav:disabled{opacity:.35;cursor:default}
+  .jb{border:none;border-radius:11px;padding:14px 20px;font:inherit;font-weight:700;color:#fff;cursor:pointer}
+  .again{background:var(--accent)}.got{background:var(--accent2)}
+  .show{background:var(--ink);min-width:200px}
+  .hint{text-align:center;font-size:.76rem;color:var(--soft)}
+  .done{display:none;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:34px 22px}
+  .done .sc{font-size:2.8rem;color:var(--accent2);font-weight:700;line-height:1}
+  .done .pct{font-size:1rem;color:var(--soft);margin-top:4px}
+  .done .note{display:inline-block;margin:14px 0 6px;font-weight:700;background:rgba(31,93,87,.1);color:var(--accent2);border-radius:99px;padding:6px 16px}
+  .done .rv{color:var(--accent);font-weight:700;margin:8px 0 20px;font-size:.9rem}
+  .done .row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+  .wrongbox{text-align:left;margin:6px 0 20px;border-top:1px dashed var(--line);padding-top:12px}
+  .wrongbox b{font-size:.82rem;color:var(--soft);text-transform:uppercase;letter-spacing:.08em}
+  .wrongbox .wq{font-size:.92rem;margin-top:7px;padding-left:14px;border-left:2px solid var(--accent)}
+  #listBody section{margin-top:18px}
+  #listBody h3{color:var(--accent2);text-transform:uppercase;font-size:.78rem;letter-spacing:.1em;margin-bottom:9px}
+  #fallback header{border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:16px}
+  #fallback .meta{color:var(--soft);font-size:.9rem}
+  #fallback .tip{margin-top:11px;font-size:.84rem;color:var(--soft);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 13px}
+  #fallback section{margin-top:24px}
+  #fallback h2{color:var(--accent2);text-transform:uppercase;font-size:.8rem;letter-spacing:.12em;margin-bottom:10px}
+  .fc{background:var(--card);border:1px solid var(--line);border-radius:11px;margin-bottom:7px;overflow:hidden}
+  .fc summary{list-style:none;cursor:pointer;display:flex;gap:11px;padding:14px 15px;font-weight:600}
+  .fc summary::-webkit-details-marker{display:none}
+  .fn{flex:none;min-width:25px;height:23px;display:inline-flex;align-items:center;justify-content:center;background:rgba(181,73,31,.1);color:var(--accent);border-radius:7px;font-size:.76rem;font-weight:700}
+  .fq{flex:1}
+  .fa{padding:12px 15px 15px 51px;border-top:1px dashed var(--line);font-size:.96rem}
+  @media print{body{background:#fff}.fc .fa{display:block!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="app">
+    <div class="kicker">Klausurvorbereitung</div>
+    <h1>Baurecht — Lernkarten</h1>
+    <div class="modes" id="modeRow">
+      <button class="modebtn active" data-m="learn">Lernen</button>
+      <button class="modebtn" data-m="exam">Prüfung</button>
+      <button class="modebtn" data-m="list">Liste</button>
+    </div>
+    <p class="intro" id="introTxt"></p>
+    <div id="catScreen" class="cats"></div>
+
+    <div id="studyScreen" class="study">
+      <div class="top">
+        <div class="lbl" id="catLabel"></div>
+        <div style="display:flex;gap:7px">
+          <button class="mini" id="shuffleBtn">Neu mischen</button>
+          <button class="mini" id="backBtn">Zurück</button>
+        </div>
+      </div>
+      <div class="prog"><span id="counter">1 / 1</span><span class="bar"><i id="barFill"></i></span><span class="lbl" id="statBox"></span></div>
+      <div class="scene"><div class="card" id="card">
+        <div class="face front"><div class="tag" id="frontTag"></div><div class="qt" id="qText"></div><div class="ft" id="frontFt"></div></div>
+        <div class="face back"><div class="tag">Antwort</div><div class="at" id="aText"></div><div class="ft" id="backFt"></div></div>
+      </div></div>
+      <div class="ctrl" id="ctrl"></div>
+      <div class="hint" id="hint"></div>
+    </div>
+
+    <div id="listScreen" class="listScreen">
+      <div class="top">
+        <div class="lbl" id="listLabel"></div>
+        <button class="mini" id="listBack">Zurück</button>
+      </div>
+      <div id="listBody"></div>
+    </div>
+
+    <div id="doneScreen" class="done">
+      <h2 style="margin-bottom:4px" id="doneTitle">Fertig</h2>
+      <p id="doneCat" style="color:var(--soft);font-size:.88rem;margin-bottom:14px"></p>
+      <div class="sc" id="doneScore"></div>
+      <div class="pct" id="donePct"></div>
+      <div id="doneNoteWrap"><span class="note" id="doneNote"></span></div>
+      <p class="rv" id="doneReview"></p>
+      <div id="wrongWrap"></div>
+      <div class="row" id="doneRow"></div>
+    </div>
+  </div>
+
+  <div id="fallback">
+    <header>
+      <div class="kicker">Klausurvorbereitung</div>
+      <h1>Baurecht — Lernkarten</h1>
+      <div class="meta">75 Fragen · nach Themen geordnet</div>
+      <div class="tip">Frage antippen, um die Antwort aufzuklappen.</div>
+    </header>
+    <section><h2>Verwaltungsrecht</h2><details class="fc"><summary><span class="fn">1</span><span class="fq">Was bedeutet der Grundsatz vom Vorrang des Gesetzes?</span></summary><div class="fa">Es gibt kein Handeln gegen das Gesetz. Beispiel: Ein Bauantrag für ein Gebäude mit nur einem Rettungsweg wird abgelehnt, weil das Bauamt an das Bauordnungsrecht gebunden ist — und dieses schreibt mind. 2 Rettungswege vor.</div></details><details class="fc"><summary><span class="fn">2</span><span class="fq">Was bedeutet der Grundsatz vom Vorbehalt des Gesetzes?</span></summary><div class="fa">Es gibt kein Handeln ohne Gesetz. Beispiel: Eine neue Baumethode muss gesetzlich zugelassen und genehmigt sein.</div></details><details class="fc"><summary><span class="fn">3</span><span class="fq">Was bedeutet der Grundsatz der Verhältnismäßigkeit?</span></summary><div class="fa">Die Verwaltung darf nicht stärker in die Rechte der Bürger eingreifen, als der Zweck der Maßnahme es erfordert. Es muss immer das mildeste Mittel zur Zweckerreichung gewählt werden.</div></details><details class="fc"><summary><span class="fn">4</span><span class="fq">Unterschied zwischen Bauplanungs- und Bauordnungsrecht?</span></summary><div class="fa">Bauplanungsrecht = „Außenwirkung“ eines Vorhabens (Konfliktvermeidung, Orientierung an vorhandener Bebauung; F-Pläne &amp; B-Pläne). Bauordnungsrecht = „Innenwirkung“ (Abwehr von Gefahren für Leib &amp; Leben; Brandschutz, Standsicherheit).</div></details></section>
+<section><h2>Zulässigkeitsprüfung</h2><details class="fc"><summary><span class="fn">5</span><span class="fq">Welche 3 Bereiche werden bei der planungsrechtlichen Zulässigkeit unterschieden?</span></summary><div class="fa">§30 BauGB — B-Plan · §34 BauGB — ungeplanter Innenbereich · §35 BauGB — ungeplanter Außenbereich.</div></details><details class="fc"><summary><span class="fn">6</span><span class="fq">Unterschied zwischen Innen- und Außenbereich?</span></summary><div class="fa">Innenbereich = Bebauungszusammenhang (überwiegend dauerhafte Nutzung durch Menschen) + Ortsteil (organische Siedlungsstruktur). Außenbereich = alles, was nicht zum Innenbereich gehört.</div></details><details class="fc"><summary><span class="fn">7</span><span class="fq">Wo verläuft die Grenze zwischen Innen- und Außenbereich?</span></summary><div class="fa">Beim letzten Haus.</div></details></section>
+<section><h2>Bebauungsplan</h2><details class="fc"><summary><span class="fn">8</span><span class="fq">Welchen Rechtscharakter hat ein B-Plan?</span></summary><div class="fa">Er ist eine Satzung der Gemeinde und wird vom Gemeinderat erlassen.</div></details><details class="fc"><summary><span class="fn">9</span><span class="fq">Welche Arten von B-Plänen gibt es?</span></summary><div class="fa">Qualifizierter B-Plan, vorhabenbezogener B-Plan, einfacher B-Plan.</div></details><details class="fc"><summary><span class="fn">10</span><span class="fq">Wer muss sich nach dem B-Plan richten?</span></summary><div class="fa">Jeder, der in dem Gebiet bauen möchte.</div></details><details class="fc"><summary><span class="fn">11</span><span class="fq">Unterschied zwischen einfachem und qualifiziertem B-Plan?</span></summary><div class="fa">Qualifizierter B-Plan = 4 Kriterien (Art der baulichen Nutzung, Maß der baulichen Nutzung, überbaubare Grundstücksflächen, öffentliche Verkehrsflächen). Beim einfachen B-Plan fehlt mind. 1 Kriterium — dafür greift dann §34 BauGB (Innenbereich) oder §35 BauGB (Außenbereich).</div></details><details class="fc"><summary><span class="fn">12</span><span class="fq">Was versteht man unter der Art der baulichen Nutzung?</span></summary><div class="fa">Sie legt fest, WAS in dem Gebiet gebaut werden darf.</div></details><details class="fc"><summary><span class="fn">13</span><span class="fq">Was versteht man unter dem Maß der baulichen Nutzung?</span></summary><div class="fa">Die Größe der Baumaßnahme: Geschossfläche, Grundfläche, Anzahl der Vollgeschosse und Höhe der baulichen Anlagen.</div></details><details class="fc"><summary><span class="fn">14</span><span class="fq">Was sind Grundflächenzahl (GRZ) und Geschossflächenzahl (GFZ)?</span></summary><div class="fa">GRZ (§19 BauNVO): wie viel Fläche des Grundstücks bebaut werden darf. GFZ (§20 BauNVO): wie viel Fläche insgesamt (alle Geschosse) gebaut werden darf.</div></details><details class="fc"><summary><span class="fn">15</span><span class="fq">Was ist ein Vollgeschoss und wie können Festsetzungen aussehen?</span></summary><div class="fa">Vollgeschoss: Deckenhöhe mind. 2,30 m auf 2/3 der Grundfläche eines Geschosses und 1,60 m über dem Boden. Festsetzungen: III (max. 3 VG) · III im Kreis (zwingend 3 VG) · IV (2–4 VG zulässig).</div></details><details class="fc"><summary><span class="fn">16</span><span class="fq">Grenzen Sie offene von geschlossener Bauweise ab.</span></summary><div class="fa">Offene Bauweise: mit Abstandsflächen. Geschlossene Bauweise: Haus an Haus gebaut.</div></details><details class="fc"><summary><span class="fn">17</span><span class="fq">Was sind Baugrenzen und Baulinien?</span></summary><div class="fa">Baulinie: es MUSS auf der Linie gebaut werden. Baugrenze: es muss INNERHALB der Begrenzung gebaut werden.</div></details><details class="fc"><summary><span class="fn">18</span><span class="fq">Was bewirkt die Veränderungssperre?</span></summary><div class="fa">Sie kann widersprüchliche Bauvorhaben verhindern, die nicht mit dem zukünftigen B-Plan im Einklang stehen. Laufzeit: 2–4 Jahre.</div></details><details class="fc"><summary><span class="fn">19</span><span class="fq">Was bedeutet die Zurückstellung von Baugesuchen?</span></summary><div class="fa">Bei fehlender Veränderungssperre kann der Bauantrag für bis zu 12 Monate nicht bearbeitet (zurückgestellt) werden.</div></details><details class="fc"><summary><span class="fn">20</span><span class="fq">Erläutern Sie das Vorkaufsrecht der Gemeinde.</span></summary><div class="fa">Beim Verkauf eines Grundstücks darf die Gemeinde den Vorkauf ausüben (bis zu 3 Monate). Ausnahme: Liegt der Kaufpreis über dem Verkehrswert, zahlt die Gemeinde nur den Verkehrswert.</div></details></section>
+<section><h2>Innenbereich (§34)</h2><details class="fc"><summary><span class="fn">21</span><span class="fq">Wann liegt ein Bebauungszusammenhang gemäß §34 BauGB vor?</span></summary><div class="fa">Wenn mind. 8–10 Gebäude in einem Gebiet stehen und überwiegend dauerhafte Nutzung durch Menschen stattfindet. Die Bebauung muss fortgesetzt sein.</div></details><details class="fc"><summary><span class="fn">22</span><span class="fq">Welche Gebäude gehören zum Bebauungszusammenhang?</span></summary><div class="fa">Wohngebäude, Wochenendhäuser usw. (einzelne Scheunen o. Ä. werden i. d. R. nicht einbezogen).</div></details><details class="fc"><summary><span class="fn">23</span><span class="fq">Was ist ein Ortsteil?</span></summary><div class="fa">Eine organische Siedlungsstruktur.</div></details><details class="fc"><summary><span class="fn">24</span><span class="fq">Was ist eine Außenbereichsinsel im Innenbereich?</span></summary><div class="fa">Eine Freifläche, wo die fortgesetzte Bebauung in einem geschlossenen Innenbereich endet — z. B. das Tempelhofer Feld.</div></details><details class="fc"><summary><span class="fn">25</span><span class="fq">Wie fügt sich ein Bauvorhaben in die Umgebungsbebauung ein?</span></summary><div class="fa">Das Bauvorhaben muss zur umliegenden Bebauung passen.</div></details><details class="fc"><summary><span class="fn">26</span><span class="fq">Welche BauNVO-Gebiete liegen vor? (a) Wohngebäude + kleine Gaststätte + kleiner Lebensmittelladen + Kirche mit Gemeindezentrum · (b) Gewerbebetriebe + Bürogebäude + Tankstelle</span></summary><div class="fa">(a) Allgemeines Wohngebiet. (b) Gewerbegebiet.</div></details></section>
+<section><h2>Außenbereich (§35)</h2><details class="fc"><summary><span class="fn">27</span><span class="fq">Wann liegt ein Gebäude im Außenbereich (§35 BauGB)?</span></summary><div class="fa">Wenn es nicht im Innenbereich liegt.</div></details><details class="fc"><summary><span class="fn">28</span><span class="fq">Welches Ziel verfolgt der Gesetzgeber im Außenbereich (baulich)?</span></summary><div class="fa">Der Außenbereich soll möglichst wenig bebaut werden, damit Natur und Umwelt erhalten bleiben.</div></details><details class="fc"><summary><span class="fn">29</span><span class="fq">Wie prüft das Bauamt einen Antrag auf ein Wohngebäude im Außenbereich?</span></summary><div class="fa">Abs. 1 — privilegiertes Vorhaben (i. d. R. zulässig). Abs. 2 — sonstiges Vorhaben (nur im Ausnahmefall zulässig, wenn keine öffentlichen Belange beeinträchtigt sind). Abs. 3 — Beeinträchtigung öffentlicher Belange.</div></details><details class="fc"><summary><span class="fn">30</span><span class="fq">Wann ist ein Vorhaben auf den Außenbereich angewiesen? (+ 3 Beispiele)</span></summary><div class="fa">Wenn es zwingend auf einen Standort außerhalb bebauter Ortsteile angewiesen ist, nicht im Innenbereich errichtet werden kann und einem überwiegenden allgemeinen Interesse dient. Beispiele: land-/forstwirtschaftliche Betriebe, Windkraftanlagen, Anlagen der öffentlichen Versorgung (Strom/Wasser).</div></details><details class="fc"><summary><span class="fn">31</span><span class="fq">Wie wird §35 BauGB geprüft?</span></summary><div class="fa">Zuerst Abs. 1 — privilegierte Bauvorhaben.</div></details><details class="fc"><summary><span class="fn">32</span><span class="fq">Wodurch unterscheiden sich privilegierte und nicht privilegierte Vorhaben?</span></summary><div class="fa">Privilegierte sind in der Regel zulässig, nicht privilegierte nur im Ausnahmefall.</div></details></section>
+<section><h2>Bauordnungsrecht</h2><details class="fc"><summary><span class="fn">33</span><span class="fq">Welche wesentlichen Funktionen hat das Bauordnungsrecht?</span></summary><div class="fa">Gefahrenabwehr — Schutz von Leib, Leben, Eigentum, Tieren und Umwelt.</div></details></section>
+<section><h2>Spezialtatbestände</h2><details class="fc"><summary><span class="fn">34</span><span class="fq">Welchem Zweck dient die Erhaltung von Abstandsflächen?</span></summary><div class="fa">Brandschutz (Verhinderung Brandüberschlag), Belichtung (Vermeidung von Gesundheitsgefahren durch fehlendes Sonnenlicht), Belüftung (Beseitigung von Feuchtigkeit).</div></details><details class="fc"><summary><span class="fn">35</span><span class="fq">Wie werden Abstandsflächen berechnet?</span></summary><div class="fa">0,4 × H für alle sonstigen Gebiete · 0,2 × H für Industrie- und Gewerbegebiete. Dachzuschlag: bei Dachneigung &lt;70° anteilig (≈ 1/3 der Dachhöhe), bei &gt;70° die komplette Dachhöhe.</div></details><details class="fc"><summary><span class="fn">36</span><span class="fq">Wann darf in Abstandsflächen gebaut werden?</span></summary><div class="fa">Z. B. Garagen — max. 3 m lang und 3 m hoch.</div></details><details class="fc"><summary><span class="fn">37</span><span class="fq">Wonach bestimmt sich die Anzahl der PKW-Stellplätze?</span></summary><div class="fa">Nach der Anzahl potentieller Nutzer, z. B. nach Vorgaben in kommunalen Stellplatzsatzungen.</div></details><details class="fc"><summary><span class="fn">38</span><span class="fq">Was kann ein Bauherr ohne ausreichende Stellplätze tun?</span></summary><div class="fa">Er kann sich freikaufen — durch eine Stellplatzablöse an die Gemeinde (zur Finanzierung von ÖPNV oder öffentlichen Stellplätzen).</div></details><details class="fc"><summary><span class="fn">39</span><span class="fq">Welche Risiken sollen durch Brandschutz vermieden/eingegrenzt werden?</span></summary><div class="fa">Schutz von Leib, Leben, Eigentum und Tieren.</div></details><details class="fc"><summary><span class="fn">40</span><span class="fq">Welche Brandschutzmaßnahme ist für eine Baugenehmigung in der Regel zu erfüllen?</span></summary><div class="fa">Es müssen 2 Rettungswege vorhanden sein, damit sich Menschen im Brandfall selbst retten können.</div></details><details class="fc"><summary><span class="fn">41</span><span class="fq">Rettungsweg vs. Brandwände?</span></summary><div class="fa">Rettungsweg: 2 Wege, über die man sich im Brandfall retten kann. Brandwände: verhindern die Brandausbreitung.</div></details><details class="fc"><summary><span class="fn">42</span><span class="fq">Was bedeutet Standsicherheit nach den Landesbauordnungen?</span></summary><div class="fa">Ein Gebäude muss für sich allein stehen können — eigene Außenwände und Fundamente, sodass es beim Abriss des Nachbargebäudes nicht einstürzt.</div></details></section>
+<section><h2>Baugenehmigung</h2><details class="fc"><summary><span class="fn">43</span><span class="fq">Welche Verfahren zur Erlangung von Baurecht gibt es?</span></summary><div class="fa">Verfahrensfreie Bauvorhaben, Genehmigungsfreistellungsverfahren, einfaches Baugenehmigungsverfahren, normales Baugenehmigungsverfahren.</div></details><details class="fc"><summary><span class="fn">44</span><span class="fq">Was bedeutet die Sicherungswirkung der Baugenehmigung?</span></summary><div class="fa">Der Zeitpunkt der Bestandskraft ist für die Rechtslage maßgeblich. Spätere gesetzliche Änderungen sind für das geplante Vorhaben irrelevant.</div></details><details class="fc"><summary><span class="fn">45</span><span class="fq">Erläutern Sie die fehlende privatrechtsgestaltende Wirkung der Baugenehmigung.</span></summary><div class="fa">Die Genehmigung wirkt nicht auf das Privatrecht. Beispiel Überbau: Steht ein genehmigtes Vorhaben teilweise auf dem Nachbargrundstück, hat der Nachbar trotz Genehmigung Abwehrrechte.</div></details><details class="fc"><summary><span class="fn">46</span><span class="fq">Was gilt beim Verkauf des unbebauten Grundstücks für die Baugenehmigung?</span></summary><div class="fa">Die Genehmigung bezieht sich auf das Grundstück; bei Rechtsnachfolge kann der Käufer/Erbe sie nutzen.</div></details><details class="fc"><summary><span class="fn">47</span><span class="fq">Was bedeutet Grundstücksbezogenheit?</span></summary><div class="fa">Die Baugenehmigung bezieht sich auf das Grundstück (nicht auf die Person).</div></details><details class="fc"><summary><span class="fn">48</span><span class="fq">Wie lange gilt eine Baugenehmigung?</span></summary><div class="fa">In Sachsen-Anhalt (LSA) 3 Jahre. In diesem Zeitraum muss das Vorhaben begonnen werden und darf nicht unterbrochen werden.</div></details><details class="fc"><summary><span class="fn">49</span><span class="fq">Welche Rechtsbehelfe hat ein Nachbar gegen eine erteilte Baugenehmigung?</span></summary><div class="fa">Der Nachbar kann sich wehren (öffentlich-rechtlich durch Widerspruch/Klage; privatrechtlich nach BGB).</div></details></section>
+<section><h2>Bauvorbescheid</h2><details class="fc"><summary><span class="fn">50</span><span class="fq">Welche Ziele werden mit dem Bauvorbescheid verfolgt?</span></summary><div class="fa">Er gibt dem Bauherrn eine verbindliche Vorab-Auskunft, ob sein Bauvorhaben zulässig ist.</div></details></section>
+<section><h2>Erschließung</h2><details class="fc"><summary><span class="fn">51</span><span class="fq">Was sind öffentliche Erschließungsmaßnahmen?</span></summary><div class="fa">Verkehrstechnische und versorgungstechnische Maßnahmen.</div></details><details class="fc"><summary><span class="fn">52</span><span class="fq">In welchen Varianten können Erschließungskosten umgelegt werden?</span></summary><div class="fa">Beim Neubau einer Straße oder von Leitungen können bis zu 90 % der Kosten auf die Anlieger/Nutzer umgelegt werden.</div></details></section>
+<section><h2>Grundbuchrecht</h2><details class="fc"><summary><span class="fn">53</span><span class="fq">Was ist ein Grundstück?</span></summary><div class="fa">Ein Teil der Erdoberfläche, katastermäßig vermessen und im Grundbuch eingetragen.</div></details><details class="fc"><summary><span class="fn">54</span><span class="fq">Wie ist das Verhältnis von Grundstück zu Flurstück?</span></summary><div class="fa">Ein Grundstück kann aus mehreren Flurstücken bestehen — aber nie umgekehrt.</div></details><details class="fc"><summary><span class="fn">55</span><span class="fq">Wesentliche Bestandteile / Scheinbestandteile / Zubehör — warum die Unterscheidung?</span></summary><div class="fa">Es geht ums Eigentumsrecht (wem gehört was). Wesentliche Bestandteile gehören dem Grundstückseigentümer. Scheinbestandteile gehören einer dritten Person. Zubehör kann dem Eigentümer oder einer dritten Person gehören.</div></details><details class="fc"><summary><span class="fn">56</span><span class="fq">Was ist ein wesentlicher Bestandteil?</span></summary><div class="fa">Dinge, die fest mit dem Grundstück verbunden sind.</div></details><details class="fc"><summary><span class="fn">57</span><span class="fq">Was sind Scheinbestandteile?</span></summary><div class="fa">Dinge, die nur für einen festen Zeitraum mit dem Grundstück verbunden sind (z. B. Contracting) und am Ende der Laufzeit wieder zurückgebaut werden müssen.</div></details><details class="fc"><summary><span class="fn">58</span><span class="fq">Was ist Zubehör?</span></summary><div class="fa">Bewegliche Sachen, die nicht fest mit dem Grundstück verbunden sind.</div></details><details class="fc"><summary><span class="fn">59</span><span class="fq">Wann spielt das Eigentum am Zubehör eine Rolle?</span></summary><div class="fa">Beim Verkauf — Zubehör geht nur mit über, wenn der Verkäufer Eigentümer ist und nichts anderes vereinbart wurde.</div></details><details class="fc"><summary><span class="fn">60</span><span class="fq">Welche Rechte können an Grundstücken bestehen?</span></summary><div class="fa">Grunddienstbarkeit und beschränkt persönliche Dienstbarkeit.</div></details><details class="fc"><summary><span class="fn">61</span><span class="fq">Grunddienstbarkeit vs. beschränkt persönliche Dienstbarkeit?</span></summary><div class="fa">Grunddienstbarkeit ist grundstücksbezogen und beim Verkauf übertragbar. Die beschränkt persönliche Dienstbarkeit ist nicht übertragbar (an eine Person gebunden).</div></details><details class="fc"><summary><span class="fn">62</span><span class="fq">Was ist ein Erbbaurecht? Wie sind die Eigentumsverhältnisse?</span></summary><div class="fa">Das Recht, auf einem fremden Grundstück ein Gebäude zu haben (gegen Erbbauzins, meist befristet, z. B. 99 Jahre). Eigentumsverhältnisse: Das Grundstück bleibt dem Grundstückseigentümer, das Gebäude gehört dem Erbbauberechtigten.</div></details><details class="fc"><summary><span class="fn">63</span><span class="fq">Welche Funktionen hat das Grundbuch?</span></summary><div class="fa">Publizitätsfunktion, Kreditsicherungsmittel, öffentlicher Glaube.</div></details><details class="fc"><summary><span class="fn">64</span><span class="fq">Was ist eine Ausnahme vom öffentlichen Glauben?</span></summary><div class="fa">Die tatsächlichen Bestandsverhältnisse (z. B. Lage/Größe der Grundstücke) — diese nehmen nicht am öffentlichen Glauben teil.</div></details><details class="fc"><summary><span class="fn">65</span><span class="fq">Wie ermittelt man die genaue Lage einer Leitung/eines Weges (Leitungs- &amp; Wegerecht)?</span></summary><div class="fa">Durch Einsicht in die Grundakte.</div></details><details class="fc"><summary><span class="fn">66</span><span class="fq">Wie ist das Grundbuch aufgebaut?</span></summary><div class="fa">Deckblatt mit Blattnummer, Bestandsverzeichnis, Abteilungen I–III.</div></details><details class="fc"><summary><span class="fn">67</span><span class="fq">Was ist die Grundakte?</span></summary><div class="fa">Zu jedem Grundbuch gehört eine Akte mit allen Unterlagen — u. a. zur genauen Lage von Leitungen und Wegerechten.</div></details><details class="fc"><summary><span class="fn">68</span><span class="fq">Welche Bedeutung hat die gesetzliche Rangfolge im Grundbuch?</span></summary><div class="fa">Von oben nach unten: Das oberste Recht hat einen höheren Rang als die nachfolgenden.</div></details></section>
+<section><h2>Wertermittlung</h2><details class="fc"><summary><span class="fn">69</span><span class="fq">Wodurch unterscheiden sich Preis und Wert?</span></summary><div class="fa">Sie müssen nicht gleich sein. Beim Preis spielen subjektive Komponenten eine Rolle; der Wert wird nach objektiven Kriterien ermittelt (z. B. Lage, Erhalt, Zustand).</div></details><details class="fc"><summary><span class="fn">70</span><span class="fq">Was ist der Wert einer Immobilie?</span></summary><div class="fa">Er wird nach objektiven Kriterien ermittelt, z. B. Lage, Erhalt, Zustand.</div></details><details class="fc"><summary><span class="fn">71</span><span class="fq">Wie kann der Verkehrswert bestimmt werden?</span></summary><div class="fa">Vergleichswertverfahren, Sachwertverfahren und Ertragswertverfahren.</div></details><details class="fc"><summary><span class="fn">72</span><span class="fq">Wann werden die 3 Verfahren sinnvoll angewandt?</span></summary><div class="fa">Vergleichswert: unbebaute Grundstücke. Sachwert: Selbstnutzer. Ertragswert: vermietete Objekte.</div></details><details class="fc"><summary><span class="fn">73</span><span class="fq">Wie ermittelt man den Verkehrswert nach dem Vergleichswertverfahren?</span></summary><div class="fa">Über Bodenrichtwerte oder Vergleichsobjekte.</div></details><details class="fc"><summary><span class="fn">74</span><span class="fq">Wie ermittelt man den Verkehrswert nach dem Sachwertverfahren?</span></summary><div class="fa">Grundstück, Haus und Nebenanlagen werden bewertet und addiert = Sachwert. Grundstück: über den Bodenwert. Gebäude: über Bau-/Herstellungskosten (Kostenkennwerte) abzüglich Alterswertminderung bzw. zzgl. Erhaltungszustand. Nebenanlagen: geschätzt.</div></details><details class="fc"><summary><span class="fn">75</span><span class="fq">Wie ermittelt man den Verkehrswert nach dem Ertragswertverfahren?</span></summary><div class="fa">Mieteinnahmen pro Jahr − Bewirtschaftungskosten = Jahresreinertrag. Jahresreinertrag × Kapitalisierungsfaktor = vorläufiger Ertragswert. Vorläufiger Ertragswert + Bodenwert = Ertragswert.</div></details></section>
+  </div>
+
+</div>
+
+<script>
+const CARDS=[
+["Verwaltungsrecht","Was bedeutet der Grundsatz vom Vorrang des Gesetzes?","Es gibt kein Handeln gegen das Gesetz. Beispiel: Ein Bauantrag für ein Gebäude mit nur einem Rettungsweg wird abgelehnt, weil das Bauamt an das Bauordnungsrecht gebunden ist — und dieses schreibt mind. 2 Rettungswege vor."],
+["Verwaltungsrecht","Was bedeutet der Grundsatz vom Vorbehalt des Gesetzes?","Es gibt kein Handeln ohne Gesetz. Beispiel: Eine neue Baumethode muss gesetzlich zugelassen und genehmigt sein."],
+["Verwaltungsrecht","Was bedeutet der Grundsatz der Verhältnismäßigkeit?","Die Verwaltung darf nicht stärker in die Rechte der Bürger eingreifen, als der Zweck der Maßnahme es erfordert. Es muss immer das mildeste Mittel zur Zweckerreichung gewählt werden."],
+["Verwaltungsrecht","Unterschied zwischen Bauplanungs- und Bauordnungsrecht?","Bauplanungsrecht = „Außenwirkung“ eines Vorhabens (Konfliktvermeidung, Orientierung an vorhandener Bebauung; F-Pläne & B-Pläne). Bauordnungsrecht = „Innenwirkung“ (Abwehr von Gefahren für Leib & Leben; Brandschutz, Standsicherheit)."],
+["Zulässigkeitsprüfung","Welche 3 Bereiche werden bei der planungsrechtlichen Zulässigkeit unterschieden?","§30 BauGB — B-Plan · §34 BauGB — ungeplanter Innenbereich · §35 BauGB — ungeplanter Außenbereich."],
+["Zulässigkeitsprüfung","Unterschied zwischen Innen- und Außenbereich?","Innenbereich = Bebauungszusammenhang (überwiegend dauerhafte Nutzung durch Menschen) + Ortsteil (organische Siedlungsstruktur). Außenbereich = alles, was nicht zum Innenbereich gehört."],
+["Zulässigkeitsprüfung","Wo verläuft die Grenze zwischen Innen- und Außenbereich?","Beim letzten Haus."],
+["Bebauungsplan","Welchen Rechtscharakter hat ein B-Plan?","Er ist eine Satzung der Gemeinde und wird vom Gemeinderat erlassen."],
+["Bebauungsplan","Welche Arten von B-Plänen gibt es?","Qualifizierter B-Plan, vorhabenbezogener B-Plan, einfacher B-Plan."],
+["Bebauungsplan","Wer muss sich nach dem B-Plan richten?","Jeder, der in dem Gebiet bauen möchte."],
+["Bebauungsplan","Unterschied zwischen einfachem und qualifiziertem B-Plan?","Qualifizierter B-Plan = 4 Kriterien (Art der baulichen Nutzung, Maß der baulichen Nutzung, überbaubare Grundstücksflächen, öffentliche Verkehrsflächen). Beim einfachen B-Plan fehlt mind. 1 Kriterium — dafür greift dann §34 BauGB (Innenbereich) oder §35 BauGB (Außenbereich)."],
+["Bebauungsplan","Was versteht man unter der Art der baulichen Nutzung?","Sie legt fest, WAS in dem Gebiet gebaut werden darf."],
+["Bebauungsplan","Was versteht man unter dem Maß der baulichen Nutzung?","Die Größe der Baumaßnahme: Geschossfläche, Grundfläche, Anzahl der Vollgeschosse und Höhe der baulichen Anlagen."],
+["Bebauungsplan","Was sind Grundflächenzahl (GRZ) und Geschossflächenzahl (GFZ)?","GRZ (§19 BauNVO): wie viel Fläche des Grundstücks bebaut werden darf. GFZ (§20 BauNVO): wie viel Fläche insgesamt (alle Geschosse) gebaut werden darf."],
+["Bebauungsplan","Was ist ein Vollgeschoss und wie können Festsetzungen aussehen?","Vollgeschoss: Deckenhöhe mind. 2,30 m auf 2/3 der Grundfläche eines Geschosses und 1,60 m über dem Boden. Festsetzungen: III (max. 3 VG) · III im Kreis (zwingend 3 VG) · IV (2–4 VG zulässig)."],
+["Bebauungsplan","Grenzen Sie offene von geschlossener Bauweise ab.","Offene Bauweise: mit Abstandsflächen. Geschlossene Bauweise: Haus an Haus gebaut."],
+["Bebauungsplan","Was sind Baugrenzen und Baulinien?","Baulinie: es MUSS auf der Linie gebaut werden. Baugrenze: es muss INNERHALB der Begrenzung gebaut werden."],
+["Bebauungsplan","Was bewirkt die Veränderungssperre?","Sie kann widersprüchliche Bauvorhaben verhindern, die nicht mit dem zukünftigen B-Plan im Einklang stehen. Laufzeit: 2–4 Jahre."],
+["Bebauungsplan","Was bedeutet die Zurückstellung von Baugesuchen?","Bei fehlender Veränderungssperre kann der Bauantrag für bis zu 12 Monate nicht bearbeitet (zurückgestellt) werden."],
+["Bebauungsplan","Erläutern Sie das Vorkaufsrecht der Gemeinde.","Beim Verkauf eines Grundstücks darf die Gemeinde den Vorkauf ausüben (bis zu 3 Monate). Ausnahme: Liegt der Kaufpreis über dem Verkehrswert, zahlt die Gemeinde nur den Verkehrswert."],
+["Innenbereich (§34)","Wann liegt ein Bebauungszusammenhang gemäß §34 BauGB vor?","Wenn mind. 8–10 Gebäude in einem Gebiet stehen und überwiegend dauerhafte Nutzung durch Menschen stattfindet. Die Bebauung muss fortgesetzt sein."],
+["Innenbereich (§34)","Welche Gebäude gehören zum Bebauungszusammenhang?","Wohngebäude, Wochenendhäuser usw. (einzelne Scheunen o. Ä. werden i. d. R. nicht einbezogen)."],
+["Innenbereich (§34)","Was ist ein Ortsteil?","Eine organische Siedlungsstruktur."],
+["Innenbereich (§34)","Was ist eine Außenbereichsinsel im Innenbereich?","Eine Freifläche, wo die fortgesetzte Bebauung in einem geschlossenen Innenbereich endet — z. B. das Tempelhofer Feld."],
+["Innenbereich (§34)","Wie fügt sich ein Bauvorhaben in die Umgebungsbebauung ein?","Das Bauvorhaben muss zur umliegenden Bebauung passen."],
+["Innenbereich (§34)","Welche BauNVO-Gebiete liegen vor? (a) Wohngebäude + kleine Gaststätte + kleiner Lebensmittelladen + Kirche mit Gemeindezentrum · (b) Gewerbebetriebe + Bürogebäude + Tankstelle","(a) Allgemeines Wohngebiet. (b) Gewerbegebiet."],
+["Außenbereich (§35)","Wann liegt ein Gebäude im Außenbereich (§35 BauGB)?","Wenn es nicht im Innenbereich liegt."],
+["Außenbereich (§35)","Welches Ziel verfolgt der Gesetzgeber im Außenbereich (baulich)?","Der Außenbereich soll möglichst wenig bebaut werden, damit Natur und Umwelt erhalten bleiben."],
+["Außenbereich (§35)","Wie prüft das Bauamt einen Antrag auf ein Wohngebäude im Außenbereich?","Abs. 1 — privilegiertes Vorhaben (i. d. R. zulässig). Abs. 2 — sonstiges Vorhaben (nur im Ausnahmefall zulässig, wenn keine öffentlichen Belange beeinträchtigt sind). Abs. 3 — Beeinträchtigung öffentlicher Belange."],
+["Außenbereich (§35)","Wann ist ein Vorhaben auf den Außenbereich angewiesen? (+ 3 Beispiele)","Wenn es zwingend auf einen Standort außerhalb bebauter Ortsteile angewiesen ist, nicht im Innenbereich errichtet werden kann und einem überwiegenden allgemeinen Interesse dient. Beispiele: land-/forstwirtschaftliche Betriebe, Windkraftanlagen, Anlagen der öffentlichen Versorgung (Strom/Wasser)."],
+["Außenbereich (§35)","Wie wird §35 BauGB geprüft?","Zuerst Abs. 1 — privilegierte Bauvorhaben."],
+["Außenbereich (§35)","Wodurch unterscheiden sich privilegierte und nicht privilegierte Vorhaben?","Privilegierte sind in der Regel zulässig, nicht privilegierte nur im Ausnahmefall."],
+["Bauordnungsrecht","Welche wesentlichen Funktionen hat das Bauordnungsrecht?","Gefahrenabwehr — Schutz von Leib, Leben, Eigentum, Tieren und Umwelt."],
+["Spezialtatbestände","Welchem Zweck dient die Erhaltung von Abstandsflächen?","Brandschutz (Verhinderung Brandüberschlag), Belichtung (Vermeidung von Gesundheitsgefahren durch fehlendes Sonnenlicht), Belüftung (Beseitigung von Feuchtigkeit)."],
+["Spezialtatbestände","Wie werden Abstandsflächen berechnet?","0,4 × H für alle sonstigen Gebiete · 0,2 × H für Industrie- und Gewerbegebiete. Dachzuschlag: bei Dachneigung <70° anteilig (≈ 1/3 der Dachhöhe), bei >70° die komplette Dachhöhe."],
+["Spezialtatbestände","Wann darf in Abstandsflächen gebaut werden?","Z. B. Garagen — max. 3 m lang und 3 m hoch."],
+["Spezialtatbestände","Wonach bestimmt sich die Anzahl der PKW-Stellplätze?","Nach der Anzahl potentieller Nutzer, z. B. nach Vorgaben in kommunalen Stellplatzsatzungen."],
+["Spezialtatbestände","Was kann ein Bauherr ohne ausreichende Stellplätze tun?","Er kann sich freikaufen — durch eine Stellplatzablöse an die Gemeinde (zur Finanzierung von ÖPNV oder öffentlichen Stellplätzen)."],
+["Spezialtatbestände","Welche Risiken sollen durch Brandschutz vermieden/eingegrenzt werden?","Schutz von Leib, Leben, Eigentum und Tieren."],
+["Spezialtatbestände","Welche Brandschutzmaßnahme ist für eine Baugenehmigung in der Regel zu erfüllen?","Es müssen 2 Rettungswege vorhanden sein, damit sich Menschen im Brandfall selbst retten können."],
+["Spezialtatbestände","Rettungsweg vs. Brandwände?","Rettungsweg: 2 Wege, über die man sich im Brandfall retten kann. Brandwände: verhindern die Brandausbreitung."],
+["Spezialtatbestände","Was bedeutet Standsicherheit nach den Landesbauordnungen?","Ein Gebäude muss für sich allein stehen können — eigene Außenwände und Fundamente, sodass es beim Abriss des Nachbargebäudes nicht einstürzt."],
+["Baugenehmigung","Welche Verfahren zur Erlangung von Baurecht gibt es?","Verfahrensfreie Bauvorhaben, Genehmigungsfreistellungsverfahren, einfaches Baugenehmigungsverfahren, normales Baugenehmigungsverfahren."],
+["Baugenehmigung","Was bedeutet die Sicherungswirkung der Baugenehmigung?","Der Zeitpunkt der Bestandskraft ist für die Rechtslage maßgeblich. Spätere gesetzliche Änderungen sind für das geplante Vorhaben irrelevant."],
+["Baugenehmigung","Erläutern Sie die fehlende privatrechtsgestaltende Wirkung der Baugenehmigung.","Die Genehmigung wirkt nicht auf das Privatrecht. Beispiel Überbau: Steht ein genehmigtes Vorhaben teilweise auf dem Nachbargrundstück, hat der Nachbar trotz Genehmigung Abwehrrechte."],
+["Baugenehmigung","Was gilt beim Verkauf des unbebauten Grundstücks für die Baugenehmigung?","Die Genehmigung bezieht sich auf das Grundstück; bei Rechtsnachfolge kann der Käufer/Erbe sie nutzen."],
+["Baugenehmigung","Was bedeutet Grundstücksbezogenheit?","Die Baugenehmigung bezieht sich auf das Grundstück (nicht auf die Person)."],
+["Baugenehmigung","Wie lange gilt eine Baugenehmigung?","In Sachsen-Anhalt (LSA) 3 Jahre. In diesem Zeitraum muss das Vorhaben begonnen werden und darf nicht unterbrochen werden."],
+["Baugenehmigung","Welche Rechtsbehelfe hat ein Nachbar gegen eine erteilte Baugenehmigung?","Der Nachbar kann sich wehren (öffentlich-rechtlich durch Widerspruch/Klage; privatrechtlich nach BGB)."],
+["Bauvorbescheid","Welche Ziele werden mit dem Bauvorbescheid verfolgt?","Er gibt dem Bauherrn eine verbindliche Vorab-Auskunft, ob sein Bauvorhaben zulässig ist."],
+["Erschließung","Was sind öffentliche Erschließungsmaßnahmen?","Verkehrstechnische und versorgungstechnische Maßnahmen."],
+["Erschließung","In welchen Varianten können Erschließungskosten umgelegt werden?","Beim Neubau einer Straße oder von Leitungen können bis zu 90 % der Kosten auf die Anlieger/Nutzer umgelegt werden."],
+["Grundbuchrecht","Was ist ein Grundstück?","Ein Teil der Erdoberfläche, katastermäßig vermessen und im Grundbuch eingetragen."],
+["Grundbuchrecht","Wie ist das Verhältnis von Grundstück zu Flurstück?","Ein Grundstück kann aus mehreren Flurstücken bestehen — aber nie umgekehrt."],
+["Grundbuchrecht","Wesentliche Bestandteile / Scheinbestandteile / Zubehör — warum die Unterscheidung?","Es geht ums Eigentumsrecht (wem gehört was). Wesentliche Bestandteile gehören dem Grundstückseigentümer. Scheinbestandteile gehören einer dritten Person. Zubehör kann dem Eigentümer oder einer dritten Person gehören."],
+["Grundbuchrecht","Was ist ein wesentlicher Bestandteil?","Dinge, die fest mit dem Grundstück verbunden sind."],
+["Grundbuchrecht","Was sind Scheinbestandteile?","Dinge, die nur für einen festen Zeitraum mit dem Grundstück verbunden sind (z. B. Contracting) und am Ende der Laufzeit wieder zurückgebaut werden müssen."],
+["Grundbuchrecht","Was ist Zubehör?","Bewegliche Sachen, die nicht fest mit dem Grundstück verbunden sind."],
+["Grundbuchrecht","Wann spielt das Eigentum am Zubehör eine Rolle?","Beim Verkauf — Zubehör geht nur mit über, wenn der Verkäufer Eigentümer ist und nichts anderes vereinbart wurde."],
+["Grundbuchrecht","Welche Rechte können an Grundstücken bestehen?","Grunddienstbarkeit und beschränkt persönliche Dienstbarkeit."],
+["Grundbuchrecht","Grunddienstbarkeit vs. beschränkt persönliche Dienstbarkeit?","Grunddienstbarkeit ist grundstücksbezogen und beim Verkauf übertragbar. Die beschränkt persönliche Dienstbarkeit ist nicht übertragbar (an eine Person gebunden)."],
+["Grundbuchrecht","Was ist ein Erbbaurecht? Wie sind die Eigentumsverhältnisse?","Das Recht, auf einem fremden Grundstück ein Gebäude zu haben (gegen Erbbauzins, meist befristet, z. B. 99 Jahre). Eigentumsverhältnisse: Das Grundstück bleibt dem Grundstückseigentümer, das Gebäude gehört dem Erbbauberechtigten."],
+["Grundbuchrecht","Welche Funktionen hat das Grundbuch?","Publizitätsfunktion, Kreditsicherungsmittel, öffentlicher Glaube."],
+["Grundbuchrecht","Was ist eine Ausnahme vom öffentlichen Glauben?","Die tatsächlichen Bestandsverhältnisse (z. B. Lage/Größe der Grundstücke) — diese nehmen nicht am öffentlichen Glauben teil."],
+["Grundbuchrecht","Wie ermittelt man die genaue Lage einer Leitung/eines Weges (Leitungs- & Wegerecht)?","Durch Einsicht in die Grundakte."],
+["Grundbuchrecht","Wie ist das Grundbuch aufgebaut?","Deckblatt mit Blattnummer, Bestandsverzeichnis, Abteilungen I–III."],
+["Grundbuchrecht","Was ist die Grundakte?","Zu jedem Grundbuch gehört eine Akte mit allen Unterlagen — u. a. zur genauen Lage von Leitungen und Wegerechten."],
+["Grundbuchrecht","Welche Bedeutung hat die gesetzliche Rangfolge im Grundbuch?","Von oben nach unten: Das oberste Recht hat einen höheren Rang als die nachfolgenden."],
+["Wertermittlung","Wodurch unterscheiden sich Preis und Wert?","Sie müssen nicht gleich sein. Beim Preis spielen subjektive Komponenten eine Rolle; der Wert wird nach objektiven Kriterien ermittelt (z. B. Lage, Erhalt, Zustand)."],
+["Wertermittlung","Was ist der Wert einer Immobilie?","Er wird nach objektiven Kriterien ermittelt, z. B. Lage, Erhalt, Zustand."],
+["Wertermittlung","Wie kann der Verkehrswert bestimmt werden?","Vergleichswertverfahren, Sachwertverfahren und Ertragswertverfahren."],
+["Wertermittlung","Wann werden die 3 Verfahren sinnvoll angewandt?","Vergleichswert: unbebaute Grundstücke. Sachwert: Selbstnutzer. Ertragswert: vermietete Objekte."],
+["Wertermittlung","Wie ermittelt man den Verkehrswert nach dem Vergleichswertverfahren?","Über Bodenrichtwerte oder Vergleichsobjekte."],
+["Wertermittlung","Wie ermittelt man den Verkehrswert nach dem Sachwertverfahren?","Grundstück, Haus und Nebenanlagen werden bewertet und addiert = Sachwert. Grundstück: über den Bodenwert. Gebäude: über Bau-/Herstellungskosten (Kostenkennwerte) abzüglich Alterswertminderung bzw. zzgl. Erhaltungszustand. Nebenanlagen: geschätzt."],
+["Wertermittlung","Wie ermittelt man den Verkehrswert nach dem Ertragswertverfahren?","Mieteinnahmen pro Jahr − Bewirtschaftungskosten = Jahresreinertrag. Jahresreinertrag × Kapitalisierungsfaktor = vorläufiger Ertragswert. Vorläufiger Ertragswert + Bodenwert = Ertragswert."]
+];
+const DESC={
+  learn:"Karten einzeln in zufälliger Reihenfolge. Antippen zum Umdrehen, dann selbst bewerten (Gewusst / Nochmal).",
+  exam:"Pruefungsmodus: Frage lesen, Antwort aufdecken, ehrlich mit Richtig oder Falsch werten. Am Ende Punkte, Prozent und eine grobe Note.",
+  list:"Alle Fragen eines Themas zum Aufklappen und Durchlesen."
+};
+DESC.exam="Prüfungsmodus: Frage lesen, Antwort aufdecken, ehrlich mit Richtig oder Falsch werten. Am Ende Punkte, Prozent und eine grobe Note.";
+var app=document.getElementById('app'), fb=document.getElementById('fallback');
+app.style.display='block'; fb.style.display='none';
+function $(i){return document.getElementById(i);}
+var modeRow=$('modeRow'),catScreen=$('catScreen'),introTxt=$('introTxt');
+var studyScreen=$('studyScreen'),listScreen=$('listScreen'),doneScreen=$('doneScreen'),cardEl=$('card');
+var mode='learn', deck=[], idx=0, revealed=false, curIdx=[], curName='';
+var learnJudged=[], examMark=[];
+
+introTxt.textContent=DESC.learn;
+var mbtns=modeRow.querySelectorAll('.modebtn');
+mbtns.forEach(function(b){b.onclick=function(){mode=b.getAttribute('data-m');mbtns.forEach(function(x){x.classList.toggle('active',x===b);});introTxt.textContent=DESC[mode];};});
+
+function catsMap(){var m=new Map();CARDS.forEach(function(c,i){if(!m.has(c[0]))m.set(c[0],[]);m.get(c[0]).push(i);});return m;}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+function buildCats(){
+  catScreen.innerHTML='';
+  var all=document.createElement('button');all.className='catbtn all';
+  all.innerHTML='<span class="cn">Alle Themen</span><span class="cc">'+CARDS.length+' Karten</span>';
+  all.onclick=function(){openTheme(CARDS.map(function(_,i){return i;}),'Alle Themen');};
+  catScreen.appendChild(all);
+  catsMap().forEach(function(idxs,name){
+    var b=document.createElement('button');b.className='catbtn';
+    b.innerHTML='<span class="cn">'+name+'</span><span class="cc">'+idxs.length+' Karten</span>';
+    b.onclick=function(){openTheme(idxs.slice(),name);};
+    catScreen.appendChild(b);
+  });
+}
+function home(){studyScreen.style.display='none';listScreen.style.display='none';doneScreen.style.display='none';modeRow.style.display='flex';introTxt.style.display='block';catScreen.style.display='grid';}
+
+function openTheme(indices,name){
+  curIdx=indices.slice(); curName=name;
+  if(mode==='list'){ showList(indices,name); return; }
+  startCards(indices.slice(),name,mode);
+}
+function startCards(indices,name,m){
+  mode=m; mbtns.forEach(function(x){x.classList.toggle('active',x.getAttribute('data-m')===m);});
+  deck=shuffle(indices.slice()); idx=0;
+  learnJudged=new Array(deck.length).fill(null);
+  examMark=new Array(deck.length).fill(null);
+  $('catLabel').textContent=(m==='exam'?'Prüfung · ':'')+name;
+  $('shuffleBtn').style.display=(m==='learn')?'inline-block':'none';
+  modeRow.style.display='none';introTxt.style.display='none';catScreen.style.display='none';
+  doneScreen.style.display='none';listScreen.style.display='none';studyScreen.style.display='flex';
+  render();
+}
+function render(){
+  revealed=false; cardEl.style.transform='';
+  var c=CARDS[deck[idx]];
+  $('frontTag').textContent=c[0];$('qText').textContent=c[1];$('aText').textContent=c[2];
+  $('counter').textContent=(idx+1)+' / '+deck.length;
+  $('barFill').style.width=(idx/deck.length*100)+'%';
+  if(mode==='learn'){
+    var ok=learnJudged.filter(function(x){return x==='ok';}).length;
+    var rv=learnJudged.filter(function(x){return x==='rev';}).length;
+    $('statBox').innerHTML='<span style="color:var(--accent2)">+'+ok+'</span> <span style="color:var(--accent)">'+rv+'</span>';
+    $('frontFt').textContent='Antippen für die Antwort';$('backFt').textContent='War es richtig?';
+    $('hint').textContent='Tastatur: Leertaste umdrehen, Pfeile blättern, 1 Nochmal, 2 Gewusst';
+  } else {
+    var rc=examMark.filter(function(x){return x===true;}).length;
+    $('statBox').innerHTML='<span style="color:var(--accent2)">'+rc+' richtig</span>';
+    $('frontFt').textContent='Überlege deine Antwort, dann aufdecken';$('backFt').textContent='Hattest du es richtig?';
+    $('hint').textContent='Tastatur: Leertaste aufdecken, 1 Falsch, 2 Richtig';
+  }
+  renderCtrl();
+}
+function setFlip(b){cardEl.style.transform=b?'rotateY(180deg)':'';}
+function renderCtrl(){
+  var ctrl=$('ctrl'); ctrl.innerHTML='';
+  if(mode==='learn'){
+    ctrl.innerHTML='<button class="nav" id="prevBtn">‹</button><button class="jb again" id="againBtn">Nochmal</button><button class="jb got" id="gotBtn">Gewusst</button><button class="nav" id="nextBtn">›</button>';
+    $('prevBtn').disabled=idx===0;
+    $('prevBtn').onclick=prev;$('nextBtn').onclick=next;
+    $('againBtn').onclick=function(){judgeLearn('rev');};$('gotBtn').onclick=function(){judgeLearn('ok');};
+  } else {
+    if(!revealed){
+      ctrl.innerHTML='<button class="jb show" id="showBtn">Antwort aufdecken</button>';
+      $('showBtn').onclick=doReveal;
+    } else {
+      ctrl.innerHTML='<button class="jb again" id="falschBtn">Falsch</button><button class="jb got" id="richtigBtn">Richtig</button>';
+      $('falschBtn').onclick=function(){gradeExam(false);};$('richtigBtn').onclick=function(){gradeExam(true);};
+    }
+  }
+}
+function doReveal(){revealed=true;setFlip(true);renderCtrl();}
+cardEl.onclick=function(){
+  if(mode==='exam'){ if(!revealed)doReveal(); }
+  else { revealed=!revealed; setFlip(revealed); }
+};
+function judgeLearn(v){learnJudged[idx]=v;next();}
+function gradeExam(correct){examMark[idx]=correct;next();}
+function next(){if(idx<deck.length-1){idx++;render();}else finish();}
+function prev(){if(idx>0){idx--;render();}}
+
+function finish(){
+  $('barFill').style.width='100%';studyScreen.style.display='none';doneScreen.style.display='block';
+  $('doneCat').textContent=curName+' · '+deck.length+' Karten';
+  var row=$('doneRow'); row.innerHTML=''; $('wrongWrap').innerHTML='';
+  if(mode==='exam'){
+    var correct=examMark.filter(function(x){return x===true;}).length;
+    var total=deck.length, pct=Math.round(correct/total*100);
+    $('doneTitle').textContent='Prüfung beendet';
+    $('doneScore').textContent=correct+' / '+total;
+    $('donePct').textContent=pct+'% richtig';
+    $('doneNoteWrap').style.display='block';
+    $('doneNote').textContent='Note (grob): '+noteFor(pct);
+    var wrong=deck.filter(function(_,k){return examMark[k]===false;});
+    if(wrong.length){
+      $('doneReview').textContent='';
+      var h='<div class="wrongbox"><b>Falsch beantwortet ('+wrong.length+')</b>';
+      wrong.forEach(function(di){h+='<div class="wq">'+CARDS[di][1]+'</div>';});
+      h+='</div>'; $('wrongWrap').innerHTML=h;
+      var rb=document.createElement('button');rb.className='jb got';rb.style.background='var(--accent)';rb.textContent='Falsche Fragen lernen';
+      rb.onclick=function(){startCards(wrong.slice(),curName+' · Fehler','learn');};
+      row.appendChild(rb);
+    } else { $('doneReview').textContent='Alles richtig — top!'; }
+    var rep=document.createElement('button');rep.className='mini';rep.textContent='Prüfung wiederholen';
+    rep.onclick=function(){startCards(curIdx.slice(),curName,'exam');};
+    row.appendChild(rep);
+  } else {
+    var ok=learnJudged.filter(function(x){return x==='ok';}).length;
+    $('doneTitle').textContent='Durchgearbeitet';
+    $('doneScore').textContent=ok+' / '+deck.length;
+    $('donePct').textContent='gewusst';
+    $('doneNoteWrap').style.display='none';
+    var revIdx=deck.filter(function(_,k){return learnJudged[k]==='rev';});
+    if(revIdx.length){
+      $('doneReview').textContent=revIdx.length+' Karte(n) zum Wiederholen';
+      var nb=document.createElement('button');nb.className='jb got';nb.style.background='var(--accent)';nb.textContent='Nochmal-Karten üben';
+      nb.onclick=function(){startCards(revIdx.slice(),curName+' · Wiederholung','learn');};
+      row.appendChild(nb);
+    } else { $('doneReview').textContent='Alles gewusst!'; }
+    var rs=document.createElement('button');rs.className='mini';rs.textContent='Block neu starten';
+    rs.onclick=function(){startCards(curIdx.slice(),curName,'learn');};
+    row.appendChild(rs);
+  }
+  var tc=document.createElement('button');tc.className='mini';tc.textContent='Andere Themen';
+  tc.onclick=home; row.appendChild(tc);
+}
+
+function showList(indices,name){
+  $('listLabel').textContent=name;
+  var byCat=new Map();
+  indices.forEach(function(i){var c=CARDS[i];if(!byCat.has(c[0]))byCat.set(c[0],[]);byCat.get(c[0]).push(c);});
+  var num=0,h='';
+  byCat.forEach(function(items,cat){
+    h+='<section><h3>'+cat+'</h3>';
+    items.forEach(function(c){num++;h+='<details class="fc"><summary><span class="fn">'+num+'</span><span class="fq">'+c[1]+'</span></summary><div class="fa">'+c[2]+'</div></details>';});
+    h+='</section>';
+  });
+  $('listBody').innerHTML=h;
+  modeRow.style.display='none';introTxt.style.display='none';catScreen.style.display='none';
+  studyScreen.style.display='none';doneScreen.style.display='none';listScreen.style.display='flex';
+}
+
+function noteFor(p){if(p>=92)return'1 (sehr gut)';if(p>=81)return'2 (gut)';if(p>=67)return'3 (befriedigend)';if(p>=50)return'4 (ausreichend)';if(p>=30)return'5 (mangelhaft)';return'6 (ungenügend)';}
+
+$('shuffleBtn').onclick=function(){shuffle(deck);idx=0;learnJudged=new Array(deck.length).fill(null);examMark=new Array(deck.length).fill(null);render();};
+$('backBtn').onclick=home; $('listBack').onclick=home;
+document.addEventListener('keydown',function(e){
+  if(studyScreen.style.display!=='flex')return;
+  if(e.code==='Space'){e.preventDefault(); if(mode==='exam'){if(!revealed)doReveal();}else{revealed=!revealed;setFlip(revealed);} }
+  else if(e.key==='ArrowRight'&&mode==='learn')next();
+  else if(e.key==='ArrowLeft'&&mode==='learn')prev();
+  else if(e.key==='1'){ if(mode==='learn')judgeLearn('rev'); else if(revealed)gradeExam(false); }
+  else if(e.key==='2'){ if(mode==='learn')judgeLearn('ok'); else if(revealed)gradeExam(true); }
+});
+buildCats();
+</script>
+</body>
+</html>
